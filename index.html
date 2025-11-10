@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Envio de Dados para API (POST)</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result-container { border: 1px solid #ccc; padding: 15px; margin-top: 15px; }
+        .status { margin-bottom: 10px; font-weight: bold; }
+        input[type="text"] { width: 80%; padding: 8px; margin-right: 10px; }
+        button { padding: 8px 15px; }
+    </style>
+</head>
+<body>
+
+    <h1>Enviar Texto para FastAPI (POST)</h1>
+    
+    <form id="text-form">
+        <input type="text" id="text-input" placeholder="Digite seu texto aqui..." required>
+        <button type="submit">Enviar para API</button>
+    </form>
+    
+    <div class="status">Status: Aguardando envio...</div>
+    
+    <div class="result-container">
+        <h2>Resultado da API</h2>
+        <p id="result-original">Texto Original: </p>
+        <p id="result-processed">Texto Processado: </p>
+        <p id="result-length">Tamanho: </p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('text-form');
+            const textInput = document.getElementById('text-input');
+            const statusElement = document.querySelector('.status');
+            const originalElement = document.getElementById('result-original');
+            const processedElement = document.getElementById('result-processed');
+            const lengthElement = document.getElementById('result-length');
+            const apiUrl = '/anonymize_text';
+
+            // Adiciona um listener para quando o formulário é submetido
+            form.addEventListener('submit', function(event) {
+                event.preventDefault(); // IMPORTANTE: Impede o recarregamento da página
+                
+                const inputText = textInput.value;
+
+                // Cria o objeto de dados que o FastAPI espera (no formato JSON)
+                const dataToSend = {
+                    text: inputText
+                };
+
+                statusElement.textContent = 'Status: Enviando dados...';
+
+                // Configuração da requisição POST
+                fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify(dataToSend) 
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`Erro HTTP! Status: ${response.status}`);
+                    }
+                    // 💡 MUDANÇA: Usa response.text() para obter texto puro
+                    return response.text(); 
+                })
+                .then(processedText => {
+                    // 💡 processedText é a string de texto puro
+                    console.log('Texto recebido:', processedText);
+                    statusElement.textContent = 'Status: Sucesso! Texto processado.';
+                    originalElement.textContent = `Texto Original: ${inputText}`;
+                    processedElement.textContent = `Texto Processado: ${processedText}`;
+                    lengthElement.textContent = `Tamanho: ${processedText.length} caracteres`;
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    statusElement.textContent = `Status: Erro - ${error.message}`;
+                    processedElement.textContent = 'Erro ao processar o texto.';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
